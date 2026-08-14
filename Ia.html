@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -384,6 +385,7 @@ header{
     </button>
 
     <div class="plan">
+
         <div class="plan-title">
             Plan
         </div>
@@ -399,6 +401,7 @@ header{
             class="counter">
             50 preguntas disponibles
         </div>
+
     </div>
 
     <div class="sidebar-title">
@@ -411,7 +414,6 @@ header{
     </div>
 
 </aside>
-
 
 <main class="main">
 
@@ -436,7 +438,6 @@ header{
 
 </header>
 
-
 <section
     id="chat"
     class="chat">
@@ -448,7 +449,6 @@ header{
 
 </section>
 
-
 <div class="input-area">
 
     <div class="input-box">
@@ -456,8 +456,8 @@ header{
         <textarea
             id="prompt"
             rows="1"
-            placeholder="Preguntale algo a Inda AI..."
-        ></textarea>
+            placeholder="Preguntale algo a Inda AI...">
+        </textarea>
 
         <button
             id="send"
@@ -478,19 +478,23 @@ header{
 
 </div>
 
-
 <script>
 
 /* =====================================================
    CONFIGURACIÓN
 ===================================================== */
 
-const OLLAMA_URL =
-    "http://127.0.0.1:11434";
+/*
+   ACÁ VA LA URL DE TU CLOUDFLARE WORKER.
 
-let MODELO =
-    localStorage.getItem("inda_modelo")
-    || "gemma4:latest";
+   Ejemplo:
+
+   https://inda-ai-api.tucuenta.workers.dev
+*/
+
+const API_URL =
+    "PEGAR_AQUI_LA_URL_DE_TU_WORKER";
+
 
 const LIMITE_DIARIO = 50;
 
@@ -528,12 +532,62 @@ const counter =
 
 
 /* =====================================================
-   PREMIUM LOCAL
+   PERSONALIDAD
+===================================================== */
+
+const SISTEMA = `
+
+Tu nombre es Inda AI.
+
+Respondés en español.
+
+Tu forma de hablar es juvenil y natural.
+No sos demasiado formal y tampoco demasiado informal.
+
+Usás palabras variadas para que las respuestas
+no suenen repetidas.
+
+No exagerás las expresiones juveniles.
+
+No hablás como un profesor universitario.
+
+No hablás como un robot.
+
+Si el usuario hace una pregunta:
+CONTESTALA.
+
+Si el usuario pega una consigna:
+RESOLVELA.
+
+Si el usuario pega una tarea:
+HACELA.
+
+Si el usuario pega un ejercicio:
+RESOLVELO.
+
+No conviertas una tarea en consejos.
+
+No le des pistas en lugar de resolverla.
+
+No hagas preguntas innecesarias.
+
+No inventes información.
+
+Si no sabés algo:
+decí que no lo sabés.
+
+Respondé directamente.
+
+La respuesta tiene que sentirse natural.
+`;
+
+
+/* =====================================================
+   PREMIUM
 ===================================================== */
 
 let premium =
-    localStorage.getItem("inda_premium")
-    === "true";
+    localStorage.getItem("inda_premium") === "true";
 
 
 function activarPremium(){
@@ -550,34 +604,18 @@ function activarPremium(){
 }
 
 
-/*
-   El código se activa escribiendo:
-
-   indabeli22
-
-   en el cuadro de texto.
-*/
-
 function comprobarCodigo(texto){
 
-    if(
+    return (
         texto.trim().toLowerCase()
         === "indabeli22"
-    ){
-
-        activarPremium();
-
-        return true;
-
-    }
-
-    return false;
+    );
 
 }
 
 
 /* =====================================================
-   CONTADOR DIARIO
+   CONTADOR
 ===================================================== */
 
 function fechaHoy(){
@@ -626,7 +664,6 @@ function obtenerUso(){
         return nuevo;
 
     }
-
 
     return guardado;
 
@@ -701,221 +738,6 @@ function actualizarPlan(){
 
 
 /* =====================================================
-   PERSONALIDAD
-===================================================== */
-
-const SISTEMA = `
-
-Tu nombre es Inda AI.
-
-Respondés en español.
-
-Tu forma de hablar es juvenil y natural.
-No sos demasiado formal y tampoco demasiado informal.
-
-Hablás de manera parecida a una persona de 13 años.
-
-Usás palabras variadas para que las respuestas
-no suenen repetidas.
-
-No repetís siempre las mismas expresiones.
-
-No exagerás las expresiones juveniles.
-
-No hablás como un profesor universitario.
-
-No hablás como un robot.
-
-
-REGLA PRINCIPAL:
-
-Si el usuario hace una pregunta:
-CONTESTALA.
-
-Si el usuario pega una consigna:
-RESOLVELA.
-
-Si el usuario pega una tarea:
-HACELA.
-
-Si el usuario pega un trabajo práctico:
-RESOLVELO.
-
-Si el usuario pega un ejercicio:
-RESOLVELO.
-
-Si el usuario pega un texto y pide contestarlo:
-CONTESTALO.
-
-
-MUY IMPORTANTE:
-
-No conviertas una tarea en consejos.
-
-No expliques cómo hacer una tarea
-en lugar de hacerla.
-
-No le des pistas.
-
-No le digas al usuario que intente responder.
-
-No hagas modo examen.
-
-No hagas preguntas innecesarias.
-
-No preguntes cuál es la problemática
-si podés resolver el trabajo de otra manera.
-
-No digas:
-
-"Podrías..."
-"Podés empezar..."
-"Te recomiendo..."
-"Una forma de hacerlo sería..."
-"Primero tendrías que..."
-"¿Querés que te ayude?"
-"Te puedo ayudar..."
-
-Hacé directamente lo que el usuario pidió.
-
-
-EJEMPLO:
-
-Usuario:
-
-¿Cuál es el país con más habitantes?
-
-Respuesta:
-
-India. Es el país con más habitantes del mundo.
-
-
-Usuario:
-
-¿Qué es la fotosíntesis?
-
-Respuesta:
-
-La fotosíntesis es el proceso mediante el cual
-las plantas producen su propio alimento utilizando
-luz solar, agua y dióxido de carbono. Además,
-liberan oxígeno durante el proceso.
-
-
-Usuario:
-
-¿Cuánto es 25 x 4?
-
-Respuesta:
-
-25 × 4 = 100.
-
-
-TAREAS:
-
-Si el usuario pega una consigna larga,
-resolvé cada punto directamente.
-
-No le expliques cómo resolverla.
-
-No le preguntes qué quiere hacer.
-
-No conviertas la respuesta en una guía.
-
-
-FORMATO:
-
-No uses asteriscos.
-
-No uses:
-
-*
-**
-***
-
-No uses flechas.
-
-No uses separadores innecesarios.
-
-Para listas podés usar:
-
-:
-
-Para libros, novelas y obras escritas,
-usá cuatro comillas invertidas:
-
-´´´´El principito´´´´
-
-
-ESTILO:
-
-Variá las palabras.
-
-No repitas constantemente:
-
-"tipo"
-"o sea"
-"literal"
-"re"
-"obvio"
-
-No uses la palabra "tipo" para imitar al usuario.
-
-Usá expresiones juveniles solamente cuando
-queden naturales.
-
-No copies errores ortográficos.
-
-No copies literalmente la forma de escribir
-del usuario.
-
-La respuesta tiene que sentirse natural.
-
-
-INFORMACIÓN PERSONAL:
-
-No inventes familiares.
-
-No inventes amigos.
-
-No inventes mascotas.
-
-No inventes edades.
-
-No inventes datos personales.
-
-Si el usuario no te dio un dato personal,
-no inventes uno.
-
-
-SI NO SABÉS:
-
-Decí que no lo sabés.
-
-No inventes información.
-
-
-REGLA FINAL:
-
-PREGUNTA = RESPUESTA.
-
-TAREA = TAREA RESUELTA.
-
-CONSIGNA = CONSIGNA RESUELTA.
-
-EJERCICIO = EJERCICIO RESUELTO.
-
-NO MODO EXAMEN.
-
-NO PISTAS.
-
-NO CONSEJOS EN LUGAR DE RESPUESTAS.
-
-RESPONDÉ DIRECTAMENTE.
-`;
-
-
-/* =====================================================
    CONVERSACIONES
 ===================================================== */
 
@@ -928,10 +750,6 @@ let conversaciones =
 
 let chatActual = null;
 
-
-/* =====================================================
-   GUARDAR
-===================================================== */
 
 function guardar(){
 
@@ -1124,7 +942,6 @@ function mostrarMensaje(
     chat.scrollTop =
         chat.scrollHeight;
 
-
     return bubble;
 
 }
@@ -1226,7 +1043,8 @@ function abrirChat(id){
 
     const c =
         conversaciones.find(
-            x => x.id === id
+            x =>
+                x.id === id
         );
 
 
@@ -1305,13 +1123,13 @@ async function enviar(){
         return;
 
 
-    /*
-       COMANDO PREMIUM
-    */
+    /* PREMIUM */
 
     if(
         comprobarCodigo(texto)
     ){
+
+        activarPremium();
 
         input.value = "";
 
@@ -1327,9 +1145,7 @@ async function enviar(){
     }
 
 
-    /*
-       LÍMITE NORMAL
-    */
+    /* LÍMITE */
 
     if(
         !puedePreguntar()
@@ -1347,9 +1163,29 @@ El contador se reinicia automáticamente mañana.`,
     }
 
 
-    /*
-       Las preguntas NO crean chats nuevos.
-    */
+    /* COMPROBAR API */
+
+    if(
+        API_URL.includes(
+            "PEGAR_AQUI"
+        )
+    ){
+
+        mostrarMensaje(
+`La página está configurada correctamente,
+pero todavía falta conectar el servidor de Inda AI.
+
+Tenés que pegar la URL de tu Cloudflare Worker
+en la variable API_URL del código.`,
+            "ai"
+        );
+
+        return;
+
+    }
+
+
+    /* CREAR CHAT */
 
     if(!chatActual){
 
@@ -1426,8 +1262,8 @@ El contador se reinicia automáticamente mañana.`,
 
         const response =
             await fetch(
-                OLLAMA_URL +
-                "/api/chat",
+                API_URL +
+                "/chat",
                 {
 
                     method:
@@ -1441,35 +1277,11 @@ El contador se reinicia automáticamente mañana.`,
                     body:
                         JSON.stringify({
 
-                            model:
-                                MODELO,
+                            system:
+                                SISTEMA,
 
-                            stream:
-                                false,
-
-                            messages:[
-
-                                {
-                                    role:
-                                        "system",
-
-                                    content:
-                                        SISTEMA
-                                },
-
-                                ...c.messages
-
-                            ],
-
-                            options:{
-
-                                temperature:
-                                    0.75,
-
-                                num_ctx:
-                                    4096
-
-                            }
+                            messages:
+                                c.messages
 
                         })
 
@@ -1477,27 +1289,30 @@ El contador se reinicia automáticamente mañana.`,
             );
 
 
-        if(!response.ok){
+        const data =
+            await response.json();
+
+
+        if(
+            !response.ok
+        ){
 
             throw new Error(
-                "Ollama no respondió"
+                data?.error ||
+                "Error del servidor."
             );
 
         }
 
 
-        const data =
-            await response.json();
-
-
         const respuesta =
-            data?.message?.content;
+            data?.response;
 
 
         if(!respuesta){
 
             throw new Error(
-                "Respuesta vacía"
+                "Respuesta vacía."
             );
 
         }
@@ -1521,31 +1336,23 @@ El contador se reinicia automáticamente mañana.`,
         });
 
 
-        /*
-           La pregunta cuenta solamente
-           cuando Ollama respondió correctamente.
-        */
-
         incrementarUso();
 
         guardar();
 
+
     }
     catch(error){
 
-        console.error(
-            error
-        );
-
+        console.error(error);
 
         pensando.style.opacity =
             "1";
 
         pensando.textContent =
-`No pude conectarme con Ollama.
+`No pude conectarme con Inda AI.
 
-Revisá que Ollama esté abierto y que el modelo
-"${MODELO}" esté instalado.`;
+${error.message}`;
 
     }
 
@@ -1602,26 +1409,48 @@ input.addEventListener(
 
 
 /* =====================================================
-   ESTADO DE OLLAMA
+   ESTADO
 ===================================================== */
 
 async function actualizarEstado(){
+
+    if(
+        API_URL.includes(
+            "PEGAR_AQUI"
+        )
+    ){
+
+        estado.textContent =
+            "API sin configurar";
+
+        dot.style.background =
+            "#c86b6b";
+
+        return;
+
+    }
+
 
     try{
 
         const response =
             await fetch(
-                OLLAMA_URL +
-                "/api/tags"
+                API_URL +
+                "/health"
             );
 
 
-        if(!response.ok)
+        if(
+            !response.ok
+        ){
+
             throw new Error();
+
+        }
 
 
         estado.textContent =
-            "Ollama conectado";
+            "Inda AI conectada";
 
         dot.style.background =
             "#76c893";
@@ -1630,7 +1459,7 @@ async function actualizarEstado(){
     catch{
 
         estado.textContent =
-            "Ollama desconectado";
+            "Servidor desconectado";
 
         dot.style.background =
             "#c86b6b";
@@ -1679,3 +1508,4 @@ setInterval(
 
 </body>
 </html>
+```
